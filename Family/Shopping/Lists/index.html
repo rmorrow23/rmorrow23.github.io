@@ -248,10 +248,33 @@
         function toggleTheme() { document.documentElement.classList.toggle('dark'); }
         function shareList() { navigator.clipboard.writeText(window.location.href + "?list=" + state.currentListId); alert("Link Copied!"); }
 
-        window.onload = () => {
+                window.onload = () => {
+            // 1. Grab the list name from the URL parameter
             const urlParams = new URLSearchParams(window.location.search);
-            if(urlParams.get('list')) state.currentListId = urlParams.get('list');
-            db.collection("shoppingLists").onSnapshot(s => { s.forEach(doc => state.lists[doc.id] = doc.data()); render(); });
+            const listFromUrl = urlParams.get('list');
+            
+            if (listFromUrl) {
+                state.currentListId = listFromUrl;
+            }
+
+            // 2. Listen to Firestore real-time updates
+            db.collection("shoppingLists").onSnapshot(s => {
+                s.forEach(doc => {
+                    state.lists[doc.id] = doc.data();
+                });
+
+                // 3. Fallback: If the URL requested a list that doesn't exist in Firestore yet, 
+                // temporarily stub it out so the render function doesn't crash.
+                if (listFromUrl && !state.lists[listFromUrl]) {
+                    state.lists[listFromUrl] = { items: [] };
+                } 
+                // Fallback: If no URL param, and currentListId isn't in database, default to the first available list
+                else if (!state.lists[state.currentListId] && Object.keys(state.lists).length > 0) {
+                    state.currentListId = Object.keys(state.lists)[0];
+                }
+
+                render();
+            });
         };
     </script>
 </body>
