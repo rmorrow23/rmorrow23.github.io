@@ -1,1 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Boards | Morrow Industries</title>
+
+    <style>
+        :root {
+            --bg: #000;
+            --surface: #12141b;
+            --surface-light: #181b24;
+            --muted: #a9b0be;
+            --text: #e9eef8;
+            --gold: #d4af37;
+            --gold-soft: rgba(212, 175, 55, 0.12);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 150px;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background: var(--bg);
+            font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+            padding: 0.4rem;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* =========================================================
+           BACKGROUND
+        ========================================================= */
+
+        .page-overlay {
+            position: fixed;
+            inset: 0;
+            height: 100vh;
+            width: 100vw;
+            z-index: 0;
+            background: rgba(0, 0, 20, 0);
+            backdrop-filter: blur(3px);
+            pointer-events: none;
+        }
+
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particles span {
+            position: absolute;
+            display: block;
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            background: var(--gold);
+            opacity: .15;
+            filter: blur(.5px);
+            animation: float var(--dur) linear infinite;
+            left: var(--x);
+            top: var(--y);
+        }
+
+        @keyframes float {
+            to {
+                transform:
+                    translateY(-300vh) translateX(var(--drift, 0px));
+
+                opacity: 0;
+            }
+        }
+
+        /* =========================================================
+           GENERAL
+        ========================================================= */
+
+        .glass {
+            background: rgba(18, 20, 27, .6);
+            backdrop-filter: saturate(140%) blur(10px);
+            border: 1px solid var(--border);
+            border-radius: .6rem;
+        }
+
+        .gold {
+            color: var(--gold);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        main,
+        .tabs,
+        .objective,
+        footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(6px);
+            animation: fadeIn .6s ease forwards;
+        }
+
+        .delay-1 {
+            animation-delay: .08s;
+        }
+
+        .delay-2 {
+            animation-delay: .16s;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* =========================================================
+           HEADER
+        ========================================================= */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.4rem;
+        }
+
+        .navbar {
+            display: flex;
+            gap: .5rem;
+        }
+
+        .btn,
+        .fab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            color: var(--text);
+
+            padding: .55rem .9rem;
+            border-radius: .6rem;
+
+            text-decoration: none;
+
+            transition:
+                transform .15s ease,
+                box-shadow .2s ease,
+                background .2s ease,
+                border-color .2s ease;
+        }
+
+        .btn-primary {
+            border-color: var(--gold);
+        }
+
+        .btn:hover,
+        .fab:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+        }
+
+        /* =========================================================
+           PAGE INTRO
+        ========================================================= */
+
+        .hero {
+            max-width: 1200px;
+            margin: 2rem auto 1rem;
+            padding: 1rem;
+        }
+
+        .hero h1 {
+            margin: 0 0 .4rem;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+        }
+
+        .hero p {
+            max-width: 800px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* =========================================================
+           OBJECTIVE TABS
+        ========================================================= */
+
+        .tabs {
+            position: sticky;
+            top: 68px;
+
+            display: flex;
+            gap: .5rem;
+
+            max-width: 1200px;
+            margin: 1rem auto;
+
+            background: rgba(18, 20, 27, .88);
+            backdrop-filter: saturate(140%) blur(10px);
+
+            border: 1px solid var(--border);
+            border-radius: .6rem;
+
+            padding: .4rem;
+
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            z-index: 90;
+        }
+
+        .tab {
+            flex: 1 0 auto;
+
+            padding: .6rem .8rem;
+
+            border-radius: .5rem;
+
+            background: rgba(18, 20, 27, .6);
+
+            color: var(--text);
+            text-decoration: none;
+            text-align: center;
+
+            transition:
+                background .2s ease,
+                transform .15s ease,
+                box-shadow .2s ease;
+        }
+
+        .tab:hover {
+            background: var(--gold-soft);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+        }
+
+        /* =========================================================
+           OBJECTIVES
+        ========================================================= */
+
+        .objective {
+            max-width: 1200px;
+
+            margin: 1.5rem auto;
+            padding: 1.25rem;
+        }
+
+        .objective-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .objective-number {
+            color: var(--gold);
+
+            font-size: .8rem;
+            font-weight: 700;
+
+            text-transform: uppercase;
+            letter-spacing: .12rem;
+        }
+
+        .objective h2 {
+            margin: .25rem 0 .6rem;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+        }
+
+        .objective-description {
+            color: var(--muted);
+            line-height: 1.65;
+            max-width: 950px;
+        }
+
+        .objective-summary {
+            margin-top: 1rem;
+            padding: 1rem;
+
+            border-left: 3px solid var(--gold);
+            background: var(--gold-soft);
+
+            border-radius: 0 .5rem .5rem 0;
+        }
+
+        .objective-summary strong {
+            color: var(--gold);
+        }
+
+        /* =========================================================
+           PROJECT GRID
+        ========================================================= */
+
+        .project-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            gap: 1rem;
+        }
+
+        .project-card {
+            display: flex;
+            flex-direction: column;
+
+            min-width: 0;
+
+            overflow: hidden;
+
+            background: rgba(18, 20, 27, .72);
+
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+
+            transition:
+                transform .2s ease,
+                border-color .2s ease,
+                box-shadow .2s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(212, 175, 55, .45);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+        }
+
+        /* =========================================================
+           PROJECT IMAGE
+        ========================================================= */
+
+        .project-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+
+            background:
+                linear-gradient(135deg,
+                    rgba(212, 175, 55, .08),
+                    rgba(255, 255, 255, .02));
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--muted);
+        }
+
+        .project-image img {
+            width: 100%;
+            height: 100%;
+
+            display: block;
+
+            object-fit: cover;
+        }
+
+        .image-placeholder {
+            padding: 1rem;
+
+            text-align: center;
+            font-size: .9rem;
+        }
+
+        /* =========================================================
+           PROJECT CONTENT
+        ========================================================= */
+
+        .project-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+
+            padding: 1rem;
+        }
+
+        .project-title {
+            margin: 0 0 .5rem;
+            font-size: 1.2rem;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: .35rem;
+
+            margin-bottom: .8rem;
+        }
+
+        .tech-tag {
+            padding: .2rem .5rem;
+
+            border: 1px solid var(--border);
+            border-radius: 999px;
+
+            background: rgba(255, 255, 255, .03);
+
+            color: var(--muted);
+
+            font-size: .75rem;
+        }
+
+        .project-description {
+            flex: 1;
+
+            margin: 0 0 1rem;
+
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        /* =========================================================
+           PROJECT LINKS
+        ========================================================= */
+
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: .5rem;
+
+            margin-top: auto;
+        }
+
+        .project-link {
+            flex: 1;
+
+            min-width: 90px;
+
+            padding: .5rem .6rem;
+
+            border: 1px solid var(--border);
+            border-radius: .45rem;
+
+            text-decoration: none;
+            text-align: center;
+
+            font-size: .85rem;
+
+            transition:
+                background .2s ease,
+                border-color .2s ease;
+        }
+
+        .project-link:hover {
+            background: var(--gold-soft);
+            border-color: var(--gold);
+        }
+
+        .project-link.github {
+            border-color: rgba(212, 175, 55, .45);
+        }
+
+        /* =========================================================
+           BACK TO TOP
+        ========================================================= */
+
+        .fab {
+            position: fixed;
+
+            right: 1.25rem;
+            bottom: 1.25rem;
+
+            background: rgba(18, 20, 27, .9);
+
+            z-index: 9999;
+        }
+
+        /* =========================================================
+           FOOTER
+        ========================================================= */
+
+        footer {
+            max-width: 1200px;
+
+            margin: 3rem auto 0;
+            padding: 1.5rem;
+
+            color: var(--muted);
+
+            border-top: 1px solid var(--border);
+
+            font-size: .9rem;
+        }
+
+        .footer-content {
+            display: flex;
+
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 900px) {
+            .project-grid {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+
+            body {
+                padding: .2rem;
+            }
+
+            .project-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                top: 62px;
+            }
+
+            .objective {
+                padding: 1rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+
+<body id="top">
+
+    <div class="page-overlay"></div>
+
+    <!-- Fixed: JS now has an ID to target -->
+    <div id="particles" class="particles"></div>
+
+
+    <!-- =========================================================
+         NAVIGATION
+    ========================================================== -->
+
+    <header class="navbar glass">
+
+        <a href="/" class="btn">
+            <strong>Home</strong>
+        </a>
+
+        <a href="/projects/boards" class="btn btn-primary">
+
+            <strong>Boards</strong>
+
+        </a>
+
+    </header>
+
+
+    <!-- =========================================================
+         INTRO
+    ========================================================== -->
+
+    <main id="overview" class="hero fade-in delay-1">
+
+        <div class="objective-number">
+            Advancing Computer Science
+        </div>
+
+        <h1>
+            <span class="gold">Boards</span> Portfolio
+        </h1>
+
+        <p>
+            This portfolio demonstrates how projects completed
+            throughout my Advancing Computer Science degree meet
+            the program objectives. Each objective includes projects,
+            supporting evidence, source code, and demonstrations of
+            the skills developed throughout the program.
+        </p>
+
+    </main>
+
+
+    <!-- =========================================================
+         TABS
+    ========================================================== -->
+
+    <nav class="fade-in delay-2 tabs">
+
+        <a href="#overview" class="tab">
+            Overview
+        </a>
+
+        <a href="#objective1" class="tab">
+            Objective 1
+        </a>
+
+        <a href="#objective2" class="tab">
+            Objective 2
+        </a>
+
+        <a href="#objective3" class="tab">
+            Objective 3
+        </a>
+
+        <a href="#objective4" class="tab">
+            Objective 4
+        </a>
+
+        <a href="#objective5" class="tab">
+            Objective 5
+        </a>
+
+        <a href="#objective6" class="tab">
+            Objective 6
+        </a>
+
+    </nav>
+
+
+    <!-- =========================================================
+         OBJECTIVE 1
+    ========================================================== -->
+
+    <section id="objective1" class="objective glass fade-in delay-2">
+
+        <div class="objective-header">
+
+            <div class="objective-number">
+                Objective 01
+            </div>
+
+            <h2>
+                Software Development Process
+            </h2>
+
+            <p class="objective-description">
+                Follow a software development process to analyze a problem,
+                and to design, build, and test software solutions.
+            </p>
+
+            <div class="objective-summary">
+
+                <strong>How I Met This Objective</strong>
+
+                <p>
+                    I met this objective by following structured development
+                    processes across several different software projects. These
+                    projects required me to analyze problems or requirements,
+                    design appropriate solutions, implement those designs, and
+                    test the resulting software. I used both formal user testing
+                    and collaborative development testing, as well as
+                    requirements-based testing, to identify problems and refine
+                    software throughout the development process.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="project-grid">
+
+            <!-- =====================================================
+             WEBFIXER
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/webfixer.png" alt="WebFixer usability testing documentation">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        WebFixer
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Problem Analysis</span>
+                        <span class="tech-tag">Prototyping</span>
+                        <span class="tech-tag">User Testing</span>
+                        <span class="tech-tag">Iterative Development</span>
+                    </div>
+
+                    <p class="project-description">
+                        WebFixer demonstrates how I followed a complete software
+                        development process from problem analysis through user
+                        testing and refinement. I began by researching and
+                        analyzing an existing problem and used that research to
+                        design a browser extension intended to provide a software
+                        solution. During development, I created a prototype and
+                        conducted structured usability tests with multiple
+                        participants using predefined tasks and post-test
+                        questions. The testing evaluated usability, navigation,
+                        expected behavior, feature usefulness, and areas for
+                        improvement. I then used the results and participant
+                        feedback to identify changes and additional functionality,
+                        allowing testing to directly influence continued
+                        development of the software.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/webfixer-docs" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">
+                            GitHub - Documentation
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =====================================================
+             THAT CASH FLOW LIFE
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/That-Cashflow-LIFE.png" alt="ThatCashFlowLife application">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        ThatCashFlowLife
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Team Development</span>
+                        <span class="tech-tag">Feature Design</span>
+                        <span class="tech-tag">Testing</span>
+                        <span class="tech-tag">Microsoft Teams</span>
+                    </div>
+
+                    <p class="project-description">
+                        ThatCashFlowLife demonstrates how I followed an iterative
+                        software development process while working as part of a
+                        development team. Microsoft Teams was used throughout
+                        development to discuss and design new features, assign
+                        work, communicate progress, and coordinate changes to the
+                        application. As features were implemented, members of the
+                        team tested the application and used Teams to report
+                        problems or functionality that was not working as
+                        intended. These issues were investigated and corrected
+                        through additional development and testing. The original
+                        source repository preserves the application's file changes,
+                        while the documentation repository preserves supporting
+                        project documentation, providing evidence of how the
+                        application progressed through design, implementation,
+                        testing, and refinement.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/ThatCashflowLife/that-cashflow-life" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">
+                            GitHub - Source Code
+                        </a>
+
+                        <a href="https://github.com/rmorrow23/thatcashflowlife-docs" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">
+                            GitHub - Documentation
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =====================================================
+             EMS
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/ems.png" alt="EMS application screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        EMS
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">C#</span>
+                        <span class="tech-tag">GUI Design</span>
+                        <span class="tech-tag">Database</span>
+                        <span class="tech-tag">Software Testing</span>
+                    </div>
+
+                    <p class="project-description">
+                        EMS demonstrates my ability to follow a
+                        requirements-driven software development process. I began
+                        with a defined set of requirements that included multiple
+                        GUI forms, object-oriented classes and objects, database
+                        connectivity, coding standards, usability expectations,
+                        and software testing. I used these requirements to plan
+                        how the application's forms, classes, objects, and
+                        database interactions would work together before
+                        implementing the solution in C#. After building the
+                        application, I tested its functionality using techniques
+                        learned during the course and refined the interface to
+                        improve the overall user experience. This process allowed
+                        me to move from defined requirements through design,
+                        implementation, testing, and refinement of the final
+                        software solution.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/CSC262/tree/main/EmployeeManagement"
+                            class="project-link github" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         OBJECTIVE 2
+    ========================================================== -->
+
+    <section id="objective2" class="objective glass fade-in delay-2">
+
+        <div class="objective-header">
+
+            <div class="objective-number">
+                Objective 02
+            </div>
+
+            <h2>
+                Multiple Languages & Environments
+            </h2>
+
+            <p class="objective-description">
+
+
+                Demonstrate software development skills using more than one programming language and development
+                environment.
+
+            </p>
+
+            <div class="objective-summary">
+                <strong>How I Met This Objective</strong>
+
+                <p>
+                    I met this objective by developing software using three different
+                    programming languages and development environments: C# with Visual
+                    Studio, Python with Visual Studio Code, and JavaScript with React
+                    Native in Expo Snack. Each project required me to apply my software
+                    development skills in a different environment and adapt to the tools,
+                    workflows, and capabilities of each language.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="project-grid">
+
+            <article class="project-card">
+                <div class="project-image">
+                    <img src="images/luna-final.png" alt="Luna Project Screenshot">
+                </div>
+                <div class="project-content">
+                    <h3 class="project-title">Luna</h3>
+                    <div class="project-tech">
+                        <span class="tech-tag">C#</span>
+                        <span class="tech-tag">Visual Studio</span>
+                    </div>
+                    <p class="project-description">
+                        Luna demonstrates my C# development skills through the design and
+                        implementation of a graphical user interface in Visual Studio. I
+                        used C# to connect the application's interface elements to its
+                        functionality, respond to user input, and control how the interface
+                        behaved during use. Developing the project gave me practical
+                        experience building GUI-based software with C# while using Visual
+                        Studio to design, develop, debug, and test the application.
+                    </p>
+                    <div class="project-links">
+                        <a href="https://github.com/rmorrow23/LUNA-FINAL" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                        <a href="https://www.youtube.com/watch?v=OzcUn9AodVE" class="project-link youtube"
+                            target="_blank" rel="noopener noreferrer">YouTube - Demo</a>
+
+                    </div>
+                </div>
+            </article>
+
+            <article class="project-card">
+                <div class="project-image">
+                    <img src="images/timber.png" alt="Timber Movement Simulator Screenshot">
+                </div>
+                <div class="project-content">
+                    <h3 class="project-title">Timber Movement Simulator</h3>
+                    <div class="project-tech">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">Visual Studio Code</span>
+                    </div>
+                    <p class="project-description">
+                        The Timber Movement Simulator demonstrates my Python development
+                        skills through the implementation of a reinforcement learning
+                        system in Visual Studio Code. I used Python to represent the
+                        simulation environment, process the available states and actions,
+                        apply rewards and penalties, and allow the learning process to
+                        improve its decisions through repeated training. Visual Studio Code
+                        provided the environment I used to develop, run, debug, and refine
+                        the Python simulation.
+                    </p>
+                    <div class="project-links">
+                        <a href="https://github.com/rmorrow23/timber" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                        <a href="https://www.youtube.com/watch?v=taEVFxwdXmk" class="project-link youtube"
+                            target="_blank" rel="noopener noreferrer">YouTube - Demo</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="project-card">
+                <div class="project-image">
+                    <img src="images/mars.jpg" alt="The Martian Frontier Screenshot" />
+                </div>
+                <div class="project-content">
+                    <h3 class="project-title">The Martian Frontier</h3>
+                    <div class="project-tech">
+                        <span class="tech-tag">React Native</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">snack.expo.dev</span>
+                    </div>
+                    <p class="project-description">
+                        The Martian Frontier demonstrates my JavaScript development skills
+                        through a React Native mobile application created with Expo Snack.
+                        I used JavaScript and React Native components to construct the
+                        application's screens, handle user interactions, manage application
+                        behavior, and update the interface as the user interacted with the
+                        simulation. Expo Snack allowed me to develop, test, and troubleshoot
+                        the application in a React Native environment without using the
+                        Visual Studio-based environments used for my other projects.
+                    </p>
+                    <div class="project-links">
+                        <a href="https://github.com/rmorrow23/martian-frontier" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://youtu.be/esQ6RG3RXKs" class="project-link youtube" target="_blank"
+                            rel="noopener noreferrer">YouTube - Demo</a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         OBJECTIVES 3 - 6
+         Same reusable structure
+    ========================================================== -->
+
+    <!-- =========================================================
+     OBJECTIVE 3
+========================================================== -->
+
+    <section id="objective3" class="objective glass fade-in delay-2">
+
+        <div class="objective-header">
+
+            <div class="objective-number">
+                Objective 03
+            </div>
+
+            <h2>
+                Data-Driven Solutions
+            </h2>
+
+            <p class="objective-description">
+                Implement data-driven solutions.
+            </p>
+
+            <div class="objective-summary">
+
+                <strong>How I Met This Objective</strong>
+
+                <p>
+                    I met this objective by developing applications that use
+                    structured data as a central part of their functionality.
+                    Across these projects, I worked with traditional SQL databases
+                    and cloud-based data storage to store, retrieve, display, and
+                    manage information. These projects demonstrate my ability to
+                    connect software interfaces and application logic to persistent
+                    data sources and use that data to provide useful functionality
+                    to the user.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="project-grid">
+
+            <!-- =====================================================
+             SQL DATABASE
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/sql.png" alt="SQL Database application screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        SQL Database
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">C#</span>
+                        <span class="tech-tag">SQL</span>
+                        <span class="tech-tag">Database</span>
+                        <span class="tech-tag">Data-Driven</span>
+                    </div>
+
+                    <p class="project-description">
+                        The SQL Database project demonstrates my ability to
+                        implement a data-driven software solution by connecting a
+                        C# application to structured database data. I developed the
+                        application so that information stored within the database
+                        could be retrieved, displayed, and managed through the
+                        software interface. This required me to connect application
+                        functionality to database operations so that the information
+                        presented by the program was driven by stored data rather
+                        than static content.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/CSC262/tree/main/SQL-Database" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                        <a href="https://youtu.be/prssCcqG76A" class="project-link youtube" target="_blank" rel="noopener noreferrer">
+                            YouTube - Demo
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =====================================================
+             EMPLOYEE MANAGEMENT SYSTEM
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/ems.png" alt="Employee Management System screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Employee Management System
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">C#</span>
+                        <span class="tech-tag">Database</span>
+                        <span class="tech-tag">GUI</span>
+                        <span class="tech-tag">Data Management</span>
+                    </div>
+
+                    <p class="project-description">
+                        The Employee Management System demonstrates how I
+                        integrated database data throughout a functional GUI
+                        application. Multiple forms were connected to the database
+                        so that users could interact with employee information
+                        through the application's interface. The software used
+                        database connectivity to display existing information and
+                        accept new data, allowing the application's content to
+                        change as the underlying employee records changed. This
+                        made persistent data an essential part of both the
+                        application's interface and its functionality.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/CSC262/tree/main/EmployeeManagement"
+                            class="project-link github" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                        <a href="https://youtu.be/71mxDkypXtk" class="project-link youtube" target="_blank"
+                            rel="noopener noreferrer">
+                            YouTube - Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =====================================================
+             EXPENSIFY
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/expensify.png" alt="Expensify application screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Expensify
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">Firebase</span>
+                        <span class="tech-tag">Cloud Database</span>
+                        <span class="tech-tag">Expense Data</span>
+                    </div>
+
+                    <p class="project-description">
+                        Expensify demonstrates my ability to implement a
+                        data-driven solution using Python and Firebase to manage
+                        expense information. The application allows expense data
+                        to be entered and stored in Firebase, then retrieves that
+                        information for use within the application. This allows the
+                        software to maintain persistent financial information and
+                        present data based on what the user has previously entered.
+                        By integrating Python with Firebase, I created an
+                        application whose functionality and displayed information
+                        are driven by externally stored user data.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/expensify" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                        <a href="https://youtu.be/e_-8HM-JkNw" class="project-link youtube" target="_blank" rel="noopener noreferrer">
+                            YouTube - Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <section id="objective4" class="objective glass fade-in delay-2">
+
+        <div class="objective-header">
+
+            <div class="objective-number">
+                Objective 04
+            </div>
+
+            <h2>
+                Mobile, Embedded & Multiple Platforms
+            </h2>
+
+            <p class="objective-description">
+                Design and implement software solutions for mobile devices,
+                embedded systems, and/or multiple platforms.
+            </p>
+
+            <div class="objective-summary">
+
+                <strong>How I Met This Objective</strong>
+
+                <p>
+                    I met this objective by designing and implementing software
+                    for several different computing platforms. These projects
+                    include mobile applications developed with React Native,
+                    cross-platform software designed to operate across multiple
+                    devices, and embedded software developed to interact directly
+                    with physical hardware.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="project-grid">
+
+            <!-- THAT CASH FLOW LIFE -->
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/That-Cashflow-LIFE.png" alt="ThatCashFlowLife Screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        ThatCashFlowLife
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">React Native</span>
+                        <span class="tech-tag">Mobile</span>
+                    </div>
+
+                    <p class="project-description">
+                        ThatCashFlowLife gave me experience designing and implementing
+                        software specifically for mobile devices. I used React Native
+                        to create a touch-based interface, organize the application
+                        into mobile screens, handle user interaction, and implement
+                        the functionality needed for the application to operate as a
+                        mobile companion to a physical board game. This required me
+                        to consider how users would interact with the software on a
+                        smaller touchscreen rather than through a traditional desktop
+                        interface.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/ThatCashflowLife/that-cashflow-life" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                        <a href="https://youtu.be/sCTCfkgMvOc" class="project-link youtube" target="_blank"
+                            rel="noopener noreferrer">
+                            YouTube - Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- PRINTBOT -->
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/printbot.png" alt="Printbot Screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Printbot
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">Raspberry Pi</span>
+                        <span class="tech-tag">Embedded Systems</span>
+                        <span class="tech-tag">Hardware Integration</span>
+                    </div>
+
+                    <p class="project-description">
+                        Printbot allowed me to design and implement software for an
+                        embedded system where the software directly interacts with
+                        physical hardware. I used Python on Raspberry Pi computers
+                        to process information from sensors and control hardware
+                        such as motors used by the robot. I also divided
+                        responsibilities between embedded computers and developed
+                        communication between software components so that sensor
+                        information, navigation, and hardware control could operate
+                        together as one system.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/Printbot" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                        <a href="https://youtu.be/381RY-CqvgI" class="project-link youtube" target="_blank"
+                            rel="noopener noreferrer">
+                            YouTube - Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- BOARDBUDDY -->
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/boardbuddy.png" alt="BoardBuddy Screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        BoardBuddy
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">React Native</span>
+                        <span class="tech-tag">Expo</span>
+                        <span class="tech-tag">Cross-Platform</span>
+                    </div>
+
+                    <p class="project-description">
+                        BoardBuddy demonstrates my ability to design software using
+                        a cross-platform development approach. I developed the
+                        application with JavaScript and React Native, allowing the
+                        same application structure and components to be used across
+                        supported platforms instead of creating separate versions
+                        for each device. I designed the interface around mobile
+                        interaction and used Expo to develop and test the application
+                        across the React Native environment.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/BoardBuddy" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                        <a href="https://snack.expo.dev/@rmorrow23/boardbuddy?platform=web" class="project-link"
+                            target="_blank" rel="noopener noreferrer">
+                            View Project
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <section id="objective5" class="objective glass fade-in delay-2">
+
+        <div class="objective-header">
+
+            <div class="objective-number">
+                Objective 05
+            </div>
+
+            <h2>
+                Industry Tools, Techniques & Processes
+            </h2>
+
+            <p class="objective-description">
+                Document the planning and development of software applications
+                using industry-standard tools, techniques, and processes.
+            </p>
+
+            <div class="objective-summary">
+
+                <strong>How I Met This Objective</strong>
+
+                <p>
+                    I met this objective by using industry-standard development,
+                    collaboration, planning, and project-management tools throughout
+                    the software development process. These projects demonstrate
+                    different aspects of that process, including collaborative
+                    project planning and task management, research-driven software
+                    development, and the organization and maintenance of a large
+                    software project as it evolved over time.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="project-grid">
+
+            <!-- =====================================================
+             THAT CASH FLOW LIFE
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/That-Cashflow-LIFE.png" alt="ThatCashFlowLife project screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        ThatCashFlowLife
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Microsoft Teams</span>
+                        <span class="tech-tag">Project Management</span>
+                        <span class="tech-tag">Task Planning</span>
+                        <span class="tech-tag">Collaboration</span>
+                    </div>
+
+                    <p class="project-description">
+                        ThatCashFlowLife demonstrates how I used industry-standard
+                        collaboration and project-management techniques while
+                        developing software as part of a team. Microsoft Teams was
+                        used for communication and task assignments, while a shared
+                        spreadsheet helped organize responsibilities and track the
+                        work that needed to be completed. Weekly discussions were
+                        also used to review what had been accomplished and determine
+                        what the team needed to work on next. These tools and
+                        processes allowed us to document our progress, divide
+                        development responsibilities, and keep the project organized
+                        throughout development.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/thatcashflowlife-docs" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                        <!-- Add planning/documentation link here if available -->
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =====================================================
+             WEBFIXER
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/webfixer.png" alt="WebFixer project screenshot">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        WebFixer
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Research</span>
+                        <span class="tech-tag">Software Development</span>
+                        <span class="tech-tag">Problem Analysis</span>
+                        <span class="tech-tag">Documentation</span>
+                    </div>
+
+                    <p class="project-description">
+                        WebFixer demonstrates the use of a structured,
+                        research-driven development process. The project required
+                        me to identify a problem that could be addressed through
+                        software, research the problem and possible solutions, and
+                        use that information to guide the development of the
+                        application. This connected the planning and research stages
+                        of development directly to the implementation of the
+                        software and provided documentation showing how the project
+                        progressed from identifying a problem to developing a
+                        working solution.
+                    </p>
+
+                    <div class="project-links">
+
+                        <!-- Replace with your actual WebFixer repository -->
+                        <a href="https://github.com/rmorrow23/webfixer-docs" class="project-link github" target="_blank"
+                            rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                        <!-- Add research/documentation link here if available -->
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =====================================================
+             PRINTBOT
+        ====================================================== -->
+
+            <article class="project-card">
+
+                <div class="project-image">
+                    <img src="images/printbot-structure.png" alt="Printbot project structure in Visual Studio Code">
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Printbot
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Visual Studio Code</span>
+                        <span class="tech-tag">Project Organization</span>
+                        <span class="tech-tag">Version History</span>
+                        <span class="tech-tag">Iterative Development</span>
+                    </div>
+
+                    <p class="project-description">
+                        Printbot demonstrates how I used industry-standard
+                        development tools and an organized process to manage a
+                        large software project as it evolved. Visual Studio Code
+                        served as my primary development environment for maintaining
+                        the project's structure, organizing its growing number of
+                        software components, implementing new functionality, and
+                        debugging individual systems. Throughout development, I
+                        also maintained timestamped versions and backups of complete
+                        project stages and individual files. This preserved a
+                        development history that allowed me to review previous
+                        implementations, retain working versions, and continue
+                        expanding the project while maintaining its increasingly
+                        complex software structure.
+                    </p>
+
+                    <div class="project-links">
+
+                        <a href="https://github.com/rmorrow23/printbot-history" class="project-link github"
+                            target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <section id="objective6" class="objective glass fade-in delay-2">
+
+        <div class="objective-header">
+
+            <div class="objective-number">
+                Objective 06
+            </div>
+
+            <h2>
+                Data Structures & Algorithms
+            </h2>
+
+            <p class="objective-description">
+                Within software solutions describe, implement and analyze
+                data structure techniques such as lists, trees, hash tables,
+                graphs, along with sorting and searching algorithms.
+            </p>
+
+            <div class="objective-summary">
+
+                <strong>How I Met This Objective</strong>
+
+                <p>
+                    Throughout my coursework, I developed software projects
+                    that explored different methods of organizing, storing,
+                    searching, and working with data. The projects below
+                    demonstrate my use of hash tables, graphs, and binary
+                    search trees in both educational demonstrations and
+                    practical software applications.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="project-grid">
+
+            <!-- HASH TABLES -->
+            <article class="project-card">
+
+                <div class="project-image">
+                    <div class="image-placeholder">
+                        <img src="images/hash.png" alt="Hash Tables Demo Screenshot">
+                    </div>
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Hash Tables - JavaScript Implementation
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">Hash Table</span>
+                    </div>
+
+                    <p class="project-description">
+                        This project was created to demonstrate the
+                        implementation and use of hash tables in JavaScript.
+                        It allowed me to apply hash table techniques for
+                        organizing, storing, and retrieving data within a
+                        software solution.
+                    </p>
+
+                    <div class="project-links">
+                        <a href="https://github.com/rmorrow23/rmorrow23.github.io/tree/main/Code/HashTables"
+                            class="project-link github" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                        <a href="../../Code/HashTables/" class="project-link" target="_blank" rel="noopener noreferrer">
+                            View Project
+                        </a>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- RESOURCE COLLECTION GAME -->
+            <article class="project-card">
+
+                <div class="project-image">
+                    <div class="image-placeholder">
+                        <img src="images/rcg.png" alt="Resource Collection Game Screenshot">
+                    </div>
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Resource Collection Game
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">Graph</span>
+                    </div>
+
+                    <p class="project-description">
+                        This project demonstrated how a graph data structure
+                        can be incorporated into a functional game. I used
+                        a graph to represent relationships within the game
+                        environment, allowing me to apply graph techniques
+                        as part of an interactive software solution.
+                    </p>
+
+                    <div class="project-links">
+                        <a href="https://github.com/rmorrow23/rmorrow23.github.io/tree/main/Code/Morrow_Graph"
+                            class="project-link github" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- BINARY SEARCH TREES -->
+            <article class="project-card">
+
+                <div class="project-image">
+                    <div class="image-placeholder">
+                        <img src="images/bst.png" alt="Binary Search Tree Demo Screenshot">
+                    </div>
+                </div>
+
+                <div class="project-content">
+
+                    <h3 class="project-title">
+                        Binary Search Trees - Demo
+                    </h3>
+
+                    <div class="project-tech">
+                        <span class="tech-tag">HTML</span>
+                        <span class="tech-tag">CSS</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">Binary Search Tree</span>
+                    </div>
+
+                    <p class="project-description">
+                        This project was developed as an interactive
+                        demonstration of binary search trees. Using
+                        JavaScript, I implemented and visualized a binary
+                        search tree to demonstrate how tree-based data
+                        structures can organize and search data within
+                        software.
+                    </p>
+
+                    <div class="project-links">
+                        <a href="https://github.com/rmorrow23/rmorrow23.github.io/tree/main/Code/BST"
+                            class="project-link github" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+
+                        <a href="../../Code/BST/" class="project-link" target="_blank" rel="noopener noreferrer">
+                            View Project
+                        </a>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         BACK TO TOP
+    ========================================================== -->
+
+    <a href="#top" class="fab btn-primary">
+
+        Back to Top
+
+    </a>
+
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <footer>
+
+        <div class="footer-content">
+
+            <div>
+                © <span id="year"></span> Morrow Industries
+            </div>
+
+            <div class="footer-links">
+
+                <a href="/privacy">
+                    Privacy
+                </a>
+
+                <a href="/terms">
+                    Terms
+                </a>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <script>
+
+        /* =========================================================
+           YEAR
+        ========================================================== */
+
+        document.getElementById("year").textContent =
+            new Date().getFullYear();
+
+
+        /* =========================================================
+           GOLD PARTICLES
+        ========================================================== */
+
+        (function makeParticles() {
+
+            const wrap =
+                document.getElementById("particles");
+
+            if (!wrap) {
+                return;
+            }
+
+            const count = 56;
+
+            for (let i = 0; i < count; i++) {
+
+                const particle =
+                    document.createElement("span");
+
+                particle.style.setProperty(
+                    "--x",
+                    Math.random() * 100 + "vw"
+                );
+
+                particle.style.setProperty(
+                    "--y",
+                    (100 + Math.random() * 40) + "vh"
+                );
+
+                particle.style.setProperty(
+                    "--drift",
+                    (Math.random() * 20 - 10) + "px"
+                );
+
+                particle.style.setProperty(
+                    "--dur",
+                    (5 + Math.random() * 14) + "s"
+                );
+
+                particle.style.opacity =
+                    (0.08 + Math.random() * 0.15)
+                        .toFixed(2);
+
+                wrap.appendChild(particle);
+
+            }
+
+        })();
+
+    </script>
+
+</body>
+
+</html>
