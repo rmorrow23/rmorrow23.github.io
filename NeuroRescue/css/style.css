@@ -1,0 +1,986 @@
+:root {
+    color-scheme: dark;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #050b14;
+    color: #e6f8ff
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0
+}
+
+.app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column
+}
+
+.header {
+    height: 92px;
+    padding: 18px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #193346;
+    background: #07111e
+}
+
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #6b9eb5
+}
+
+.header h1 {
+    margin: 5px 0 0;
+    font-size: 26px;
+    letter-spacing: 3px
+}
+
+.header h1 span {
+    color: #4fe0f9
+}
+
+.status {
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: #87dfcf
+}
+
+.status i {
+    display: inline-block;
+    background: #44db9e;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 8px
+}
+
+.workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    min-height: calc(100vh - 92px)
+}
+
+.viewer {
+    position: relative;
+    min-height: 520px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 45%, #0b2536 0%, #071320 40%, #040a13 80%)
+}
+
+.viewer canvas {
+    display: block;
+    width: 100%;
+    height: 100%
+}
+
+.viewer-label,
+.viewer-hint {
+    position: absolute;
+    z-index: 2;
+    left: 24px;
+    color: #89c5d6;
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    pointer-events: none
+}
+
+.viewer-label {
+    top: 24px
+}
+
+.viewer-label span {
+    color: #4d7b91
+}
+
+.viewer-hint {
+    bottom: 24px;
+    font-size: 10px
+}
+
+.loading {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #72d8ed;
+    pointer-events: none
+}
+
+.panel {
+    background: #091724;
+    border-left: 1px solid #193346;
+    padding: 32px 24px
+}
+
+.panel h2 {
+    margin: 10px 0;
+    font-size: 23px
+}
+
+.panel p {
+    color: #91aebe;
+    font-size: 13px;
+    line-height: 1.7
+}
+
+.metric {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #1a3445;
+    padding: 16px 0;
+    font-size: 12px;
+    color: #91aebe
+}
+
+.metric strong {
+    color: #bbf4ff;
+    text-align: right
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 28px;
+    background: #103449;
+    border: 1px solid #2d829f;
+    color: #c5f5ff;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    font-weight: bold
+}
+
+button:hover {
+    background: #19516c
+}
+
+.toggle {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #a9d9e5
+}
+
+.note {
+    margin-top: 38px;
+    font-size: 11px !important;
+    color: #57798a !important
+}
+
+@media(max-width:760px) {
+    .header {
+        padding: 16px
+    }
+
+    .status {
+        font-size: 9px
+    }
+
+    .workspace {
+        grid-template-columns: 1fr
+    }
+
+    .viewer {
+        height: 62vh;
+        min-height: 380px
+    }
+
+    .panel {
+        border-left: 0;
+        border-top: 1px solid #193346;
+        padding: 24px
+    }
+}
+
+.scan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 20px 0 14px
+}
+
+.scan-grid button {
+    margin: 0;
+    padding: 12px 3px;
+    font-size: 11px;
+    letter-spacing: 1px
+}
+
+.scan-grid button.active {
+    background: #176c82;
+    border-color: #60eaff;
+    box-shadow: 0 0 12px #2bdcfb33
+}
+
+#scanDescription {
+    min-height: 60px
+}
+
+#vesselStatus {
+    max-width: 155px
+}
+
+/* v0.3 gameplay */
+.viewer .case-overlay {
+    position: absolute;
+    z-index: 3;
+    top: 64px;
+    left: 22px;
+    width: 260px;
+    padding: 16px;
+    background: #061523dd;
+    border: 1px solid #27536a;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px #0005;
+    pointer-events: none
+}
+
+.case-overlay .eyebrow {
+    display: flex;
+    justify-content: space-between
+}
+
+.case-overlay .eyebrow strong {
+    color: #8df2ff
+}
+
+.case-overlay #casePatient {
+    font-size: 13px;
+    margin: 13px 0 6px;
+    color: #d2f4ff
+}
+
+.case-overlay ul {
+    font-size: 12px;
+    line-height: 1.65;
+    color: #a4c7d6;
+    padding-left: 17px;
+    margin: 7px 0 18px
+}
+
+.health-row,
+.timer-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #91b8c7
+}
+
+.health-row strong,
+.timer-row strong {
+    color: #baf9ff
+}
+
+.health-track {
+    height: 7px;
+    border-radius: 9px;
+    background: #293d4d;
+    margin: 9px 0 15px;
+    overflow: hidden
+}
+
+#healthBar {
+    height: 100%;
+    width: 100%;
+    background: #50ddc7;
+    transition: width .3s, background .3s
+}
+
+.panel button {
+    margin-top: 14px
+}
+
+.panel button.secondary {
+    background: #0d2535;
+    border-color: #295269
+}
+
+.panel button:disabled {
+    opacity: .38;
+    cursor: not-allowed
+}
+
+.panel #feedback {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a9d9e5;
+    white-space: pre-line
+}
+
+.panel #feedback.success {
+    color: #74e5bc
+}
+
+.panel #feedback.failure {
+    color: #ffab95
+}
+
+.panel #scanDescription {
+    min-height: 45px
+}
+
+.viewer canvas {
+    position: absolute;
+    inset: 0
+}
+
+@media(max-width:760px) {
+    .viewer .case-overlay {
+        width: 225px;
+        top: 55px;
+        left: 12px;
+        padding: 10px
+    }
+
+    .viewer .case-overlay ul {
+        font-size: 11px
+    }
+}
+
+/* v0.4 modal reports */
+#infoDialog {
+    width: min(520px, calc(100vw - 32px));
+    max-height: min(82vh, 760px);
+    overflow: auto;
+    padding: 28px;
+    background: linear-gradient(145deg, #10283a, #071522);
+    color: #e6f8ff;
+    border: 1px solid #3d879f;
+    border-radius: 16px;
+    box-shadow: 0 25px 90px #000c
+}
+
+#infoDialog::backdrop {
+    background: #020811c9;
+    backdrop-filter: blur(5px)
+}
+
+.dialog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+.dialog-x {
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    border-radius: 8px;
+    font-size: 25px;
+    line-height: 1;
+    letter-spacing: 0
+}
+
+.dialog-detail {
+    border-top: 1px solid #284b5d;
+    margin-top: 18px
+}
+
+.dialog-item {
+    padding: 13px 0;
+    border-bottom: 1px solid #1c3b4b
+}
+
+.dialog-item strong {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #75dceb
+}
+
+.dialog-item p,
+#dialogLead {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #c2deeb;
+    margin: 7px 0
+}
+
+#infoDialog h2 {
+    font-size: 25px;
+    margin: 18px 0 10px
+}
+
+#dialogContinue {
+    margin-top: 20px
+}
+
+#scanInfo {
+    margin-top: 0;
+    font-size: 10px;
+    padding: 11px
+}
+
+/* v0.5 pre-game reference */
+#guideDialog {
+    width: min(690px, calc(100vw - 28px));
+    max-height: 88vh;
+    overflow: auto;
+    background: linear-gradient(145deg, #10283a, #071522);
+    color: #e6f8ff;
+    border: 1px solid #3d879f;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 25px 90px #000c
+}
+
+#guideDialog::backdrop {
+    background: #020811df;
+    backdrop-filter: blur(7px)
+}
+
+#guideDialog h2 {
+    font-size: 25px;
+    margin: 20px 0 10px
+}
+
+.guide-intro,
+.guide-disclaimer {
+    font-size: 13px;
+    color: #a9c9d8;
+    line-height: 1.6
+}
+
+.guide-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 18px 0
+}
+
+.guide-tabs button {
+    margin: 0;
+    padding: 12px;
+    font-size: 11px
+}
+
+.guide-tabs button.active {
+    background: #176c82;
+    border-color: #60eaff
+}
+
+.guide-content article {
+    padding: 13px 0;
+    border-bottom: 1px solid #244356
+}
+
+.guide-content h3 {
+    font-size: 14px;
+    color: #8ee9f8;
+    margin: 0 0 7px
+}
+
+.guide-content p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c3deeb;
+    margin: 0 0 7px
+}
+
+.guide-content small {
+    color: #69d6e9;
+    font-size: 12px
+}
+
+.guide-warning {
+    padding: 14px;
+    background: #1a2e3b;
+    border: 1px solid #3e6879;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px
+}
+
+.guide-disclaimer {
+    margin: 18px 0 0;
+    font-size: 11px
+}
+
+#guideBegin {
+    margin-top: 16px
+}
+
+#openGuide {
+    margin-top: 12px !important
+}
+
+[hidden] {
+    display: none !important
+}
+
+/* v0.6 compact desktop console */
+@media(min-width:761px) {
+    .app {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden
+    }
+
+    .header {
+        height: 70px;
+        min-height: 70px;
+        padding: 10px 24px
+    }
+
+    .header h1 {
+        font-size: 23px
+    }
+
+    .workspace {
+        height: calc(100dvh - 70px);
+        min-height: 0;
+        flex: 1
+    }
+
+    .viewer {
+        min-height: 0
+    }
+
+    .panel {
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px 18px;
+        scrollbar-width: thin
+    }
+}
+
+.panel h2 {
+    font-size: 19px;
+    margin: 7px 0
+}
+
+.panel #instructions {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 6px 0 12px
+}
+
+.scan-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    margin: 12px 0 8px
+}
+
+.scan-grid button {
+    padding: 10px 2px;
+    font-size: 10px
+}
+
+.panel #scanDescription {
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 8px 0
+}
+
+.panel button {
+    margin-top: 9px;
+    padding: 10px 6px;
+    font-size: 11px;
+    letter-spacing: .7px
+}
+
+.panel #scanInfo {
+    margin: 2px 0 6px;
+    padding: 8px
+}
+
+.metric {
+    padding: 9px 0;
+    font-size: 11px
+}
+
+.model-metric {
+    display: none
+}
+
+.panel-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px
+}
+
+.panel-tools button,
+.panel #openGuide {
+    margin: 0 !important;
+    padding: 9px 3px;
+    font-size: 10px
+}
+
+.panel .toggle {
+    margin-top: 10px;
+    font-size: 12px
+}
+
+.panel .note {
+    margin: 10px 0 0;
+    font-size: 10px !important;
+    line-height: 1.4
+}
+
+.secondary-dialog {
+    width: min(540px, calc(100vw - 28px));
+    max-height: 88vh;
+    overflow: auto;
+    background: linear-gradient(145deg, #10283a, #071522);
+    color: #e6f8ff;
+    border: 1px solid #3d879f;
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 25px 90px #000c
+}
+
+.secondary-dialog::backdrop {
+    background: #020811df;
+    backdrop-filter: blur(7px)
+}
+
+.secondary-dialog h2 {
+    font-size: 25px;
+    margin: 18px 0
+}
+
+.secondary-dialog h3 {
+    font-size: 13px;
+    color: #8ee9f8;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 22px
+}
+
+.secondary-dialog p,
+.secondary-dialog li {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #c3deeb
+}
+
+.secondary-dialog a {
+    color: #72e6fb
+}
+
+.intake-tag {
+    font-size: 10px;
+    color: #ffb3a5;
+    border: 1px solid #b85450;
+    border-radius: 6px;
+    padding: 6px 9px;
+    letter-spacing: 1px
+}
+
+.intake-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px
+}
+
+.intake-facts>div {
+    background: #0a2030;
+    border: 1px solid #244b61;
+    border-radius: 8px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px
+}
+
+.intake-facts small {
+    color: #7aa9bd;
+    font-size: 9px;
+    letter-spacing: 1px
+}
+
+.intake-facts strong {
+    font-size: 12px;
+    color: #e0f8ff
+}
+
+#intakeSymptoms {
+    padding-left: 19px
+}
+
+.intake-objective {
+    background: #102d3d;
+    border: 1px solid #31566b;
+    border-radius: 9px;
+    padding: 14px
+}
+
+.intake-objective strong {
+    font-size: 11px;
+    color: #7ce9f7;
+    letter-spacing: 1px
+}
+
+.intake-objective p {
+    margin: 7px 0 0
+}
+
+@media(max-width:760px) {
+    .panel-tools {
+        grid-template-columns: repeat(2, 1fr)
+    }
+
+    .intake-facts {
+        grid-template-columns: 1fr 1fr
+    }
+}
+
+/* v0.7 floating diagnosis prompt */
+.selection-card {
+    position: absolute;
+    z-index: 5;
+    right: 22px;
+    bottom: 64px;
+    width: min(325px, calc(100% - 44px));
+    padding: 17px;
+    background: #081c2cf2;
+    border: 1px solid #3b9bb5;
+    border-radius: 13px;
+    box-shadow: 0 16px 45px #0009;
+    backdrop-filter: blur(12px)
+}
+
+.selection-card>strong {
+    display: block;
+    color: #a9f2ff;
+    font-size: 16px;
+    margin: 10px 0
+}
+
+.selection-card p {
+    font-size: 12px;
+    color: #b7d7e5
+}
+
+.stroke-choices {
+    display: grid;
+    gap: 8px
+}
+
+.stroke-choices label {
+    font-size: 12px;
+    padding: 10px;
+    background: #0c2a3d;
+    border: 1px solid #27556c;
+    border-radius: 7px;
+    cursor: pointer
+}
+
+.stroke-choices input {
+    accent-color: #4be5f5;
+    margin-right: 7px
+}
+
+.selection-card button {
+    margin-top: 10px;
+    padding: 10px;
+    font-size: 11px
+}
+
+.selection-card button.secondary {
+    background: #0b2637;
+    border-color: #2d596d
+}
+
+@media(max-width:760px) {
+    .selection-card {
+        right: 10px;
+        bottom: 46px;
+        width: min(290px, calc(100% - 20px));
+        padding: 12px
+    }
+}
+
+/* v0.8 result-driven case progression */
+#resultNewCase {
+    margin-top: 9px;
+    background: #176176;
+    border-color: #69eaff;
+    color: #edfdff
+}
+
+#resultNewCase:hover {
+    background: #1c8094
+}
+
+/* v0.9: shorter, easier-to-read dialogs. Keep action buttons visible. */
+dialog {
+    box-sizing: border-box
+}
+
+#infoDialog,
+#guideDialog,
+.secondary-dialog {
+    width: min(740px, calc(100vw - 28px));
+    max-height: calc(100dvh - 36px);
+    padding: clamp(14px, 2.5vh, 22px);
+}
+
+#infoDialog h2,
+#guideDialog h2,
+.secondary-dialog h2 {
+    font-size: clamp(19px, 2.7vh, 24px);
+    margin: 8px 0
+}
+
+#infoDialog #dialogLead {
+    margin: 6px 0;
+    font-size: 13px;
+    line-height: 1.4
+}
+
+#infoDialog .dialog-detail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 10px;
+    border: 0
+}
+
+#infoDialog .dialog-item {
+    padding: 9px 11px;
+    border: 1px solid #24465a;
+    background: #0b2232;
+    border-radius: 8px
+}
+
+#infoDialog .dialog-item strong {
+    font-size: 10px;
+    letter-spacing: .4px
+}
+
+#infoDialog .dialog-item p {
+    font-size: 12px;
+    line-height: 1.38;
+    margin: 5px 0 0
+}
+
+#infoDialog #dialogContinue,
+#infoDialog #resultNewCase {
+    margin-top: 8px;
+    padding: 10px
+}
+
+#infoDialog #resultNewCase:not([hidden]) {
+    background: #176176
+}
+
+#guideDialog .guide-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px
+}
+
+#guideDialog .guide-content article {
+    padding: 10px;
+    border: 1px solid #244356;
+    border-radius: 8px;
+    background: #0a2030
+}
+
+#guideDialog .guide-content p {
+    font-size: 12px;
+    line-height: 1.4
+}
+
+#guideDialog .guide-content h3 {
+    font-size: 12px;
+    margin-bottom: 5px
+}
+
+#guideDialog .guide-content small {
+    font-size: 11px
+}
+
+#guideDialog .guide-tabs {
+    margin: 10px 0
+}
+
+#guideDialog .guide-intro {
+    margin: 6px 0
+}
+
+#guideDialog .guide-warning {
+    margin: 0;
+    padding: 10px
+}
+
+#guideDialog .guide-disclaimer {
+    margin: 8px 0
+}
+
+#guideDialog #guideBegin {
+    margin-top: 8px;
+    padding: 10px
+}
+
+.secondary-dialog h3 {
+    margin: 12px 0 7px
+}
+
+.secondary-dialog .intake-facts>div {
+    padding: 8px
+}
+
+.secondary-dialog #intakeSymptoms {
+    margin: 7px 0
+}
+
+.secondary-dialog #intakeSymptoms li {
+    line-height: 1.4
+}
+
+.secondary-dialog .intake-objective {
+    padding: 10px
+}
+
+.secondary-dialog #beginExam,
+.secondary-dialog #creditsDone {
+    margin-top: 10px;
+    padding: 11px
+}
+
+.vessel-explainer {
+    background: #0e2b3a;
+    border: 1px solid #27556c;
+    border-radius: 8px;
+    padding: 8px 10px
+}
+
+.selection-card .vessel-explainer p {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 4px 0
+}
+
+@media(max-width:620px), (max-height:590px) {
+
+    #infoDialog .dialog-detail,
+    #guideDialog .guide-content {
+        grid-template-columns: 1fr
+    }
+
+    #infoDialog,
+    #guideDialog,
+    .secondary-dialog {
+        max-height: calc(100dvh - 16px)
+    }
+}

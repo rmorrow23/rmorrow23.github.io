@@ -1,0 +1,7 @@
+// Fictional educational cases. No treatment decisions are simulated in v0.3.
+export const cases = [
+  { id: 'NR-001', age: 62, sex: 'Male', onset: '35 minutes ago', symptoms: ['Sudden right arm weakness', 'Right facial droop', 'Difficulty speaking'], type: 'ischemic', vessel: 3, region: 'Left frontal territory', scanClue: 'Focal interruption of arterial contrast filling.', tissue: 'Reduced perfusion downstream of the affected branch.' },
+  { id: 'NR-002', age: 71, sex: 'Female', onset: '50 minutes ago', symptoms: ['Sudden severe headache', 'Vomiting', 'Left-sided weakness'], type: 'hemorrhagic', vessel: 4, region: 'Right frontal territory', scanClue: 'Abrupt termination of a cortical arterial branch.', tissue: 'A region of reduced oxygen delivery is suspected.' },
+  { id: 'NR-003', age: 57, sex: 'Female', onset: '25 minutes ago', symptoms: ['Sudden difficulty finding words', 'Right-sided sensory changes', 'Confusion'], type: 'ischemic', vessel: 5, region: 'Left temporal territory', scanClue: 'A distal branch has diminished arterial filling.', tissue: 'Localized tissue at risk from impaired perfusion.' },
+  { id: 'NR-004', age: 66, sex: 'Male', onset: '40 minutes ago', symptoms: ['Sudden severe headache', 'Sudden visual disturbance', 'Confusion'], type: 'hemorrhagic', vessel: 8, region: 'Right posterior territory', scanClue: 'Posterior arterial branch filling defect.', tissue: 'Posterior tissue may be inadequately perfused.' }
+];

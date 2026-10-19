@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NeuroRescue | Stroke Investigation</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script
+    type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+
+<body>
+  <main class="app">
+    <header class="header">
+      <div><span class="eyebrow">NEUROLOGICAL DIAGNOSTIC SYSTEM</span>
+        <h1>NEURO<span>RESCUE</span></h1>
+      </div><span class="status"><i></i> SIMULATION ONLINE</span>
+    </header>
+    <section class="workspace">
+      <div class="viewer" id="viewer" aria-label="Interactive 3D brain viewer">
+        <div class="viewer-label">HOLOGRAPHIC BRAIN MODEL <span>• STROKE INVESTIGATION</span></div>
+        <div class="loading" id="loading">INITIALIZING 3D MODEL…</div>
+        <div class="viewer-hint">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK VESSEL TO INSPECT</div>
+        <div class="case-overlay">
+          <div class="eyebrow">PATIENT CASE <strong id="caseId">—</strong></div>
+          <div id="casePatient">Preparing patient...</div>
+          <ul id="symptoms"></ul>
+          <div class="health-row"><span>SIMULATED TISSUE HEALTH</span><strong id="healthText">100%</strong></div>
+          <div class="health-track">
+            <div id="healthBar"></div>
+          </div>
+          <div class="timer-row">SIMULATION TIME <strong id="timer">00:00</strong></div>
+        </div>
+        <div id="selectionCard" class="selection-card" hidden>
+          <div class="eyebrow">VESSEL INSPECTION</div><strong id="vesselStatus">—</strong>
+          <div class="vessel-explainer" id="vesselExplainer" aria-live="polite"></div>
+          <p>What kind of stroke do you suspect?</p>
+          <div class="stroke-choices"><label><input type="radio" name="strokeType" value="ischemic" checked> Blocked
+              vessel</label><label><input type="radio" name="strokeType" value="hemorrhagic"> Burst vessel</label></div>
+          <button id="submitDiagnosis" type="button">SUBMIT DIAGNOSIS</button><button id="cancelSelection"
+            class="secondary" type="button">CANCEL</button>
+        </div>
+      </div>
+      <aside class="panel"><span class="eyebrow">DIAGNOSTIC CONSOLE</span>
+        <h2>Stroke investigation</h2>
+        <p id="instructions">Review symptoms, select an imaging test, and locate the vascular abnormality and classify
+          the stroke.</p>
+        <div class="scan-grid"><button data-scan="none" class="active">NONE</button><button
+            data-scan="ct">CT</button><button data-scan="cta">CTA</button><button data-scan="mri">MRI</button><button
+            data-scan="mra">MRA</button></div>
+        <p id="scanDescription">Select a scan to investigate.</p><button id="scanInfo" class="secondary"
+          type="button">SCAN INFORMATION</button>
+        <div class="metric model-metric"><span>Model</span><strong id="modelStatus">Loading…</strong></div>
+        <div class="metric"><span>Scan</span><strong id="scanStatus">Not active</strong></div>
+        <div class="metric"><span>Case status</span><strong id="caseStatus">Waiting</strong></div>
+        <div class="panel-tools"><button id="openGuide" class="secondary" type="button">GUIDE</button><button
+            id="aboutCredits" class="secondary" type="button">CREDITS</button><button id="resetView"
+            class="secondary">RESET VIEW</button></div><label class="toggle"><input id="autoRotate" type="checkbox"
+            checked> Auto-rotate</label>
+        <p class="note">Fictional educational simulation · Not medical advice.</p>
+      </aside>
+    </section>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+  <dialog id="infoDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-top"><span class="eyebrow" id="dialogEyebrow">DIAGNOSTIC REPORT</span><button type="button"
+        id="dialogClose" class="dialog-x" aria-label="Close dialog">×</button></div>
+    <h2 id="dialogTitle">Case result</h2>
+    <p id="dialogLead"></p>
+    <div class="dialog-detail" id="dialogDetails"></div><button id="dialogContinue" type="button">RETURN TO
+      SIMULATION</button><button id="resultNewCase" type="button" hidden>EXAMINE NEXT PATIENT →</button>
+  </dialog>
+  <dialog id="guideDialog" aria-labelledby="guideTitle">
+    <div class="dialog-top"><span class="eyebrow">NEURORESCUE / TRAINING MODULE 01</span><button id="guideClose"
+        class="dialog-x" type="button" aria-label="Close guide">×</button></div>
+    <h2 id="guideTitle">Neurological Diagnostic Briefing</h2>
+    <p class="guide-intro">Review the imaging methods and warning signs before investigating a fictional patient. The
+      simulation timer is paused while this guide is open.</p>
+    <div class="guide-tabs" role="tablist" aria-label="Guide topics"><button type="button" class="active" id="tabScans"
+        role="tab" aria-selected="true">IMAGING SCANS</button><button type="button" id="tabSymptoms" role="tab"
+        aria-selected="false">STROKE SYMPTOMS</button></div>
+    <section id="guideScans" class="guide-content" role="tabpanel" aria-labelledby="tabScans">
+      <article>
+        <h3>CT — Computed Tomography</h3>
+        <p>A CT takes quick X-ray pictures of the brain. It helps doctors check for bleeding, but a new blockage may not
+          show up yet.</p><small>Look for: bleeding in or around the brain.</small>
+      </article>
+      <article>
+        <h3>CTA — CT Angiography</h3>
+        <p>CTA uses a special dye to make blood vessels easier to see. It can show a blocked or damaged artery.</p>
+        <small>Look for: a blocked or damaged blood vessel.</small>
+      </article>
+      <article>
+        <h3>MRI — Magnetic Resonance Imaging</h3>
+        <p>MRI takes detailed pictures of brain tissue. It can show areas that are being harmed because they are not
+          getting enough blood.</p><small>Look for: injured brain tissue.</small>
+      </article>
+      <article>
+        <h3>MRA — MR Angiography</h3>
+        <p>MRA uses MRI technology to show blood vessels and help find places where blood flow is reduced or blocked.
+        </p><small>Look for: changes in blood vessels or blood flow.</small>
+      </article>
+    </section>
+    <section id="guideSymptoms" class="guide-content" role="tabpanel" aria-labelledby="tabSymptoms" hidden>
+      <article>
+        <h3>Ischemic stroke — blocked artery</h3>
+        <p>A blood vessel becomes blocked, so part of the brain cannot get enough oxygen. Signs can include sudden
+          weakness on one side, a drooping face, trouble talking, or changes in vision.</p>
+      </article>
+      <article>
+        <h3>Hemorrhagic stroke — bleeding</h3>
+        <p>A blood vessel bursts and leaks blood into or around the brain. Signs can include a sudden severe headache,
+          vomiting, weakness, trouble talking, or fainting.</p>
+      </article>
+      <div class="guide-warning"><strong>Important:</strong> Both stroke types can cause similar symptoms. You need
+        brain scans to tell them apart. Remember BE FAST: Balance, Eyes, Face, Arms, Speech, Time.</div>
+    </section>
+    <p class="guide-disclaimer">Educational simulation only — not a clinical diagnostic or treatment guide. If stroke is
+      suspected in real life, call emergency services immediately.</p>
+    <button id="guideBegin" type="button">BEGIN PATIENT ASSESSMENT</button>
+  </dialog>
+  <dialog id="patientDialog" aria-labelledby="patientTitle" class="secondary-dialog">
+    <div class="dialog-top"><span class="eyebrow">NEURORESCUE / EMERGENCY INTAKE</span><span
+        class="intake-tag">URGENT</span></div>
+    <h2 id="patientTitle">New Patient Admitted</h2>
+    <div class="intake-facts">
+      <div><small>CASE</small><strong id="intakeCase">—</strong></div>
+      <div><small>PATIENT</small><strong id="intakePatient">—</strong></div>
+      <div><small>SYMPTOM ONSET</small><strong id="intakeOnset">—</strong></div>
+    </div>
+    <h3>Presenting symptoms</h3>
+    <ul id="intakeSymptoms"></ul>
+    <div class="intake-objective"><strong>YOUR OBJECTIVE</strong>
+      <p>Review the symptoms, order diagnostic imaging, find the damaged blood vessel, decide whether it is blocked or
+        bleeding, and submit your findings before simulated tissue health declines.</p>
+    </div>
+    <p class="guide-disclaimer">This is a fictional, accelerated educational simulation, not a clinical protocol.</p>
+    <button id="beginExam" type="button">BEGIN EXAMINATION</button>
+  </dialog>
+  <dialog id="creditsDialog" aria-labelledby="creditsTitle" class="secondary-dialog">
+    <div class="dialog-top"><span class="eyebrow">NEURORESCUE / ABOUT</span><button id="creditsClose" class="dialog-x"
+        type="button" aria-label="Close credits">×</button></div>
+    <h2 id="creditsTitle">About &amp; Credits</h2>
+    <p>NeuroRescue is an educational stroke-investigation simulation with original interactive controls, synthetic
+      vessels, and fictional diagnostic findings.</p>
+    <div class="dialog-detail">
+      <div class="dialog-item"><strong>Original 3D brain model</strong>
+        <p>“human-brain (1) - copy 1” by <a href="https://sketchfab.com/mo99ghahremani" target="_blank"
+            rel="noopener noreferrer">mo99ghahremani</a> on <a
+            href="https://sketchfab.com/3d-models/human-brain-1-copy-1-315449e9517047edb65e3b462c259b91" target="_blank"
+            rel="noopener noreferrer">Sketchfab</a>.</p>
+      </div>
+      <div class="dialog-item"><strong>License</strong>
+        <p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative
+            Commons Attribution 4.0 International (CC BY 4.0)</a>.</p>
+      </div>
+      <div class="dialog-item"><strong>Changes made</strong>
+        <p>Integrated into a holographic interactive viewer, with original vessel geometry, diagnostic scan overlays,
+          gameplay and interface.</p>
+      </div>
+    </div>
+    <button id="creditsDone" type="button">RETURN TO SIMULATION</button>
+  </dialog>
+</body>
+
+</html>
