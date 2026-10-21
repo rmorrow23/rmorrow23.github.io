@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MILO: Synapse — Neural Systems Laboratory</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="synapse.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script></head>
+<body class="synapse">
+<div class="synapse-stage">
+ <div id="canvas" class="synapse-canvas"></div>
+ <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+ <div class="top-left"><div class="status-dot"></div><span id="labStatus">INITIALIZING SYSTEMS</span></div>
+ <div class="top-right"><span id="healthCount">5 / 5 SYSTEMS ONLINE</span><button id="cameraReset" title="Reset camera" aria-label="Reset camera">⤾</button></div>
+ <div id="systemAtlas" class="system-atlas" hidden aria-label="All neural systems">
+   <svg id="atlasLines" class="atlas-lines" aria-hidden="true"></svg>
+   <div id="atlasCards" class="atlas-cards"></div>
+ </div>
+ <div id="retrievalPanel" class="retrieval-panel" hidden>
+ <div class="retrieval-eyebrow">◈ MILO / PRINT RETRIEVAL</div>
+ <strong id="retrievalStage">READY</strong>
+ <div class="retrieval-track"><div id="retrievalProgress"></div></div>
+ <div class="retrieval-buttons"><button id="retrievalPause">PAUSE</button><button id="retrievalRestart">RESTART</button><button id="retrievalExit">EXIT</button></div>
+ <small>Educational simulation · build plate lifted by Milo's arms</small>
+ </div>
+ <div id="damageBanner" class="damage-banner" hidden></div>
+ <div id="callout" class="component-callout" hidden><div class="callout-line"></div><span id="calloutText"></span></div>
+ <div id="gameHud" class="game-hud" hidden>
+ <div class="hud-heading"><span>◈ SYNAPSE / NAVIGATION TRIAL</span><button id="exitGame" aria-label="Exit obstacle course">EXIT ×</button></div>
+ <div class="hud-stats"><div><small>ENERGY</small><strong id="energyValue">100%</strong></div><div><small>HULL</small><strong id="hullValue">100%</strong></div><div><small>DODGED</small><strong id="checkpointValue">0</strong></div></div>
+ <div class="meter"><div id="energyBar"></div></div>
+ <div class="game-health"><span>NEURAL INTEGRITY</span><strong id="neuralHealth">5 / 5</strong></div><div class="hud-message" id="gameMessage">Navigate the course using your sensor display.</div>
+ </div>
+ <div id="sensorPanel" class="sensor-panel" hidden><div class="sensor-heading"><span>◉ LIDAR / LOCAL SCAN</span><span id="sensorStatus">ONLINE</span></div><canvas id="lidarCanvas" width="320" height="320"></canvas><div class="sensor-foot">GREEN = CHECKPOINT · AMBER = OBSTACLE · RED = COLLISION</div></div>
+ <div id="touchController" class="touch-controller" hidden><div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div><span>DRAG TO DRIVE</span></div>
+ <div id="impactFlash" class="impact-flash" aria-hidden="true"></div><div id="gameFinish" class="game-finish" hidden><div class="finish-card"><span>◈ NAVIGATION TRIAL</span><h2 id="finishTitle">COURSE COMPLETE</h2><p id="finishText"></p><button id="restartGame">RESTART TRIAL</button><button id="finishExit">RETURN TO LAB</button></div></div>
+ <div id="hint" class="stage-hint">DRAG TO ORBIT · CLICK A COMPONENT TO INSPECT</div>
+ <div id="diagnostic" class="diagnostic is-hidden" aria-label="Component diagnostic panel">
+  <div class="diag-top"><span class="eyeline">SYSTEM DIAGNOSTIC / <span id="diagIndex">01</span></span><button id="diagClose" aria-label="Close diagnostic">×</button></div>
+  <div class="diag-title"><div class="diag-icon" id="diagIcon">◈</div><div><h2 id="diagTitle">System</h2><span id="diagSubtitle">Hardware</span></div></div>
+  <div class="diag-state"><span id="diagStateDot"></span><span id="diagState">FUNCTIONAL</span></div>
+  <div class="diag-section"><span class="eyeline">NEUROLOGICAL ANALOGY</span><p id="diagAnalogy"></p></div>
+  <div class="diag-section"><span class="eyeline">NORMAL FUNCTION</span><p id="diagNormal"></p></div>
+  <div class="diag-section"><span class="eyeline">WHEN DISRUPTED</span><p id="diagDamage"></p></div>
+  <div class="diag-actions"><button id="damageButton" class="danger">⚡ SIMULATE DAMAGE</button><button id="repairButton">↺ REPAIR</button></div>
+  <button id="testSelected" class="test-button">▶ RUN RETRIEVAL DEMO</button>
+ </div>
+ <div id="libraryPanel" class="library-panel is-hidden">
+  <div class="library-title"><span class="eyeline" id="libraryEyebrow">SELECT A SYSTEM</span><button id="libraryClose">×</button></div>
+  <div id="libraryContent"></div>
+ </div>
+ <nav class="synapse-dock" aria-label="Synapse laboratory controls">
+  <button data-action="inspect" class="active" title="Inspect components"><span class="dock-glyph">⌖</span><small>Inspect</small></button>
+  <button data-action="systems" title="Show all system annotations"><span class="dock-glyph">◈</span><small>Systems</small></button>
+  <button data-action="course" title="Play obstacle course"><span class="dock-glyph">⚑</span><small>Course</small></button>
+  <button data-action="test" title="Run build plate retrieval"><span class="dock-glyph">▶</span><small>Retrieve</small></button>
+  <button data-action="xray" title="Toggle X-ray"><span class="dock-glyph">◇</span><small>X-ray</small></button>
+  <button data-action="repair" title="Repair all systems"><span class="dock-glyph">↺</span><small>Repair</small></button>
+  <button data-action="about" title="About Synapse"><span class="dock-glyph">ⓘ</span><small>About</small></button>
+ </nav>
+ <div id="toast" class="synapse-toast"></div>
+ <div id="modelLoading" class="synapse-loading" role="status" aria-live="polite">
+  <div class="loading-inner"><div class="loading-symbol">◈</div><div class="loading-title">MILO <span>SYNAPSE</span></div><div class="loading-sub">INITIALIZING NEURAL SYSTEMS</div>
+  <div class="loading-progress"><div id="loadingBar"></div></div><p id="loadingText">Preparing Milo's assembly…</p></div>
+ </div>
+</div>
+<div class="legacy-hidden" aria-hidden="true"><header><div class="brand"><span class="symbol">M</span><div><strong>NEURO<em>MILO</em></strong><small>INTERACTIVE MOTOR CIRCUIT EXPLORER</small></div></div><div class="header-actions"><span id="status">Loading models…</span><button id="resetPositions">Reset positions</button><button id="resetCamera">Reset view</button><button id="export">Export JSON</button><button class="primary" id="exportBundle">Export assembly ZIP</button></div></header>
+<main class="neuro-main"><aside class="sidebar" id="editorSidebar"><div class="side-head"><h2>Components <span id="count">0 / 35</span></h2><p>Click a model part or choose it below.</p><input id="search" type="search" placeholder="Search components…"></div><div class="selection-actions"><button id="hideSelected" disabled>Remove selected</button><button id="showSelected" disabled>Restore selected</button></div><div class="quick-actions"><button id="undo">↶ Undo</button><button id="restoreAll">Restore all</button></div><div class="add-tools"><b>ADD COMPONENTS</b><label class="import-label">+ Import GLB / STL<input id="addGLB" type="file" accept=".glb,.stl" multiple hidden></label><div class="add-row"><select id="primitive"><option value="box">Box</option><option value="cylinder">Cylinder</option><option value="sphere">Sphere</option><option value="torus">Torus / Wheel blank</option></select><button id="addPrimitive">+ Add</button></div><div class="generator"><b>SHAPE-BASED BODY</b><small>Uses the selected top plate outline (convex footprint approximation).</small><label>Template <select id="bodyTemplate"></select></label><label>Electronics height (mm) <input id="bodyElectronics" type="number" value="90" min="20" max="300"></label><label>Arm layer height (mm) <input id="bodyArms" type="number" value="65" min="20" max="300"></label><label>Head height (mm) <input id="bodyHead" type="number" value="75" min="20" max="300"></label><label>Wall thickness (mm) <input id="bodyWall" type="number" value="3" min="1" max="12"></label><button id="generateBody">Generate upper body</button><small>Preview geometry only — not validated for 3D printing.</small></div><div class="generator"><b>FINISH MILO</b><small>Uses the generated body layers to fit a roof, two arms, face and LiDAR housing.</small><button id="addRoof">+ Add fitted top / roof</button><button id="finishMilo">+ Add arms, face & LiDAR</button><small>All pieces stay individually movable and exportable. Face is placed on the front (−Z) by default.</small></div><button id="addWheelSet">+ Add four mecanum wheels</button><button id="duplicate" disabled>Duplicate selected (Ctrl+D)</button><div class="add-row"><label for="partColor">Part color</label><input type="color" id="partColor" value="#3995f7"><button id="applyColor" disabled>Apply</button></div></div><div id="list" class="component-list"></div></aside><section class="viewport"><div class="neuro-overlay"><span>YOUR REAL MILO ASSEMBLY</span><strong>Explore how movement works</strong><small>Orbit to inspect · Select a system to illuminate its pathway</small></div><div id="legacyCanvas"></div><div class="view-top" id="editorTop"><span class="pill">● MODEL INSPECTOR</span><span class="pill" id="meshCount">35 GLB FILES</span></div><div class="transform-toolbar" id="editorToolbar"><button id="modeTranslate" class="active">Move (G)</button><button id="modeRotate">Rotate (R)</button><button id="modeScale">Scale (S)</button><button id="spaceToggle">World</button><button id="resetPart">Reset part</button><button id="splitPart" class="split-btn">Separate geometry</button></div><div class="view-bottom" id="editorBottom"><div class="instructions">Select part · Drag colored handles to edit · G move / R rotate / S scale · Ctrl+Z undo</div><div id="selectedInfo">No component selected</div></div></section><aside class="details" id="editorDetails"><h2>Inspector</h2><div id="detailsContent"><p class="muted">Select a component to inspect or remove it.</p></div><div class="note"><b>Non-destructive editing</b><p>Removing a component only hides it in this working view. Original GLB files are never modified. Move/rotate/scale and geometry separation apply only to this view.</p></div><div class="note"><b>Export format</b><p>Export assembly ZIP includes a JSON manifest, the original GLB files, and any new imported models (including STL). JSON alone does not contain the model geometry.</p></div><label class="import-label">Import previous selection JSON<input id="import" type="file" accept=".json,application/json" hidden></label><label class="import-label">Import assembly ZIP<input id="importBundle" type="file" accept=".zip" hidden></label></aside><aside class="neuro-panel" id="neuroPanel">
+ <div class="float-head"><div><div class="eyebrow">NEUROSCIENCE LAB · WEEK 3</div><h2>Neural Explorer</h2></div><button id="closeNeuroPanel" aria-label="Close explanation">✕</button></div><p>Explore the biological systems behind voluntary movement through Milo's hardware.</p>
+ <div class="dock-section dock-systems"><div class="group-label">EXPLORE A SYSTEM</div><div id="neuroSystems" class="system-buttons"></div>
+ </div><div id="neuroInfo" class="info-box dock-systems"><h3>Welcome to NeuroMilo</h3><p>Choose a motor circuit above to see its role and corresponding robot hardware.</p></div>
+ <div class="dock-section dock-motion"><label class="xray-toggle"><input id="xrayShell" type="checkbox" checked> X-ray view · transparent body shell</label><div class="group-label">MOTOR FUNCTION TEST</div><div class="mode-row"><button class="active" id="healthyMode">Healthy</button><button id="pdMode">Parkinson's</button></div>
+ <div class="neuro-controls"><button id="moveMilo">▶ Run build plate retrieval test</button><button id="resetMilo">↺ Reset</button></div>
+ <div id="simInfo" class="sim-info">Healthy: movement initiates and proceeds smoothly.</div>
+ </div><div class="dock-section dock-dopamine"><div class="group-label">DOPAMINE PATHWAYS</div><div id="dopamineButtons" class="system-buttons"></div>
+ </div><div class="credit dock-info">Robot assembly: your Studio v7 export. Wheel STL source: <a href="https://www.printables.com/model/240567-kinisi-mecanum-wheels-model-1-150-mm-14-rollers" target="_blank">Kinisi Mecanum Wheels</a>, CC BY-NC 4.0. Educational analogies only; not a clinical simulation.</div>
+ </aside>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script type="module" src="app.js"></script></body></html>
